@@ -1,1 +1,1 @@
-yes
+Welcome to the Shizuku+ Wiki!
