@@ -1,1 +1,150 @@
-Welcome to the Shizuku+ Wiki!
+# Shizuku+ Knowledgebase
+
+Common questions, troubleshooting steps, and explanations for behaviour you might encounter.
+
+---
+
+## Connection & Starting the Service
+
+### Shizuku+ shows a "Service did not start in time" error
+
+The service launched successfully over ADB but the privileged binder did not register within 30 seconds (two 15-second attempts). Common causes:
+
+- Wireless Debugging was disabled mid-connection (e.g. the screen locked and the system turned it off).
+- Another process is competing for the ADB port immediately after startup.
+
+**Steps to resolve:**
+1. Tap **Retry** in the error dialog — a second attempt succeeds in most cases.
+2. If retries consistently fail, open **Developer Options → Wireless Debugging** and confirm it is still enabled.
+3. Check that no firewall, VPN, or ad-blocker app is restricting local loopback traffic.
+
+---
+
+### I see "Can't connect to wireless debugging service"
+
+Shizuku+ cannot reach the ADB port on `127.0.0.1`. The most common cause is a network-filtering app blocking local loopback traffic.
+
+**Steps to resolve:**
+1. Open your firewall, VPN, or ad-blocker settings.
+2. Add Shizuku+ (package: `af.shizuku.plus.api`) to the allowlist.
+3. Tap **Start** again.
+
+---
+
+### I saw a raw Java exception / strange code in the connection screen
+
+Older builds displayed the raw exception stack trace in the terminal when connection failed. This looked like `java.util.concurrent.TimeoutException: ...` and was sometimes mistaken for JavaScript code.
+
+This has been fixed. Connection failures now show plain-language error dialogs with a **Retry** button, and the terminal no longer displays stack traces for expected errors.
+
+---
+
+### The connection terminal opened and nothing happened
+
+The terminal waits for window focus before starting the connection. If you see the terminal but no log output after a moment:
+
+- Check that the activity is fully in the foreground (not in split-screen or a pop-up window that lost focus).
+- If the port shown is `0`, the port could not be resolved — return to the home screen and tap Start again after verifying Wireless Debugging is active.
+
+---
+
+### Connection succeeds but Shizuku+ closes the terminal before I can read it
+
+This is intentional. The terminal closes immediately when the service is confirmed running to get you back to the main interface as fast as possible. The elapsed connection time (`Connected in X.Xs`) is shown just before close. If you need to review what happened, check **Activity Log** in Settings — every successful start is recorded there.
+
+---
+
+### SSL handshake failed / ADB keys are corrupted
+
+This typically happens after an app update that regenerated ADB keys, or after a factory-reset-style operation. The error dialog offers a **Go to Developer Options** button that navigates directly to the ADB key reset screen.
+
+Steps:
+1. Tap **Go to Developer Options** in the SSL error dialog.
+2. In Developer Options, tap **Revoke USB debugging authorizations** (this resets ADB keys).
+3. Return to Shizuku+ and tap **Pair** to re-pair, then **Start**.
+
+---
+
+### Shizuku+ isn't starting on boot for me
+
+Auto-start requires the `WRITE_SECURE_SETTINGS` permission, which must be granted via ADB. If this permission is missing, a persistent notification will explain the issue with a link to the setup guide.
+
+Grant the permission once with:
+```bash
+adb shell pm grant af.shizuku.plus.api android.permission.WRITE_SECURE_SETTINGS
+```
+
+Also ensure battery optimization is disabled for Shizuku+ — Samsung OneUI and MIUI are particularly aggressive at killing background processes.
+
+---
+
+### The boot auto-start takes a long time to connect
+
+On first boot after a fresh install, the auto-start worker performs mDNS discovery to find the ADB port (up to 15 seconds). After the first successful connection, the port is remembered. Subsequent boots use the saved port directly — skipping discovery — and connect much faster.
+
+---
+
+## Watchdog
+
+### Shizuku keeps stopping randomly
+
+The **Watchdog** feature is designed for this. Enable it in **Settings → Start on Boot & Watchdog**.
+
+When active, Watchdog monitors the service state in real-time. If the service crashes, it restarts it automatically using exponential back-off (5 s, 10 s, 20 s … up to 5 minutes between attempts) to avoid hammering the system if there is a persistent issue.
+
+Every crash and restart is logged to the **Activity Log** with a crash counter, so you can see how often and when restarts are happening.
+
+---
+
+### I'm getting repeated Watchdog crash notifications
+
+If the Watchdog notification fires frequently, the service is being killed by the system rather than crashing on its own. This is common on:
+
+- **Samsung OneUI** with Auto Blocker or Memory Optimization enabled.
+- **MIUI/HyperOS** with Background Process Cleaner.
+- **OPPO/ColorOS** with Battery Guard.
+
+**Steps to resolve:**
+1. Disable battery optimization for Shizuku+ in system settings.
+2. Add Shizuku+ to any "protected apps" or "never sleep" lists your ROM provides.
+3. Disable Auto Blocker (Samsung) or equivalent on your device.
+
+The Watchdog notification includes a **Learn More** link and a **Turn Off Alerts** option if you prefer not to see notifications for restarts.
+
+---
+
+## App Management
+
+### An app has a "Requires Shizuku+" badge and is greyed out
+
+The app uses Plus APIs that are exclusive to Shizuku+. The badge appears when the Plus API layer is disabled. Enable it in **Settings → Shizuku+ Features**.
+
+---
+
+### Long-pressing an app does nothing / shows limited options
+
+Long-press actions are configurable per-action in **Settings → App Management**. If all long-press actions are disabled, the long-press is silently consumed. Enable the actions you want (Open App, App Info, Toggle Permission, Hide from List, Freeze/Unfreeze).
+
+---
+
+## Activity Log
+
+### Where is the Activity Log?
+
+Settings → Activity Log. It records permission grants/revokes, long-press actions, freeze/unfreeze operations, and service start/stop events. Entries are retained for a configurable period (default: 30 days).
+
+### The Activity Log is empty
+
+Activity logging must be enabled in Settings. If it was recently enabled, only events after the toggle will be recorded.
+
+---
+
+## Device Compatibility
+
+### Does Shizuku+ work on Android 14+ / OneUI 8+?
+
+Yes. Shizuku+ specifically targets Samsung OneUI and Android 14+ restrictions. The Overlay Manager Plus feature bypasses the stricter `OverlayManager` restrictions introduced in those versions.
+
+### Does it work with Secure Folder?
+
+Yes — Shizuku+ has robust cross-user binder sharing that allows it to serve apps running in the Secure Folder (user profile > 0).

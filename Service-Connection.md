@@ -1,0 +1,134 @@
+# Service Connection & Start Flow
+
+This page documents how Shizuku+ starts its privileged service, how connection errors are handled, and what the background auto-start system does on your behalf.
+
+---
+
+## Starting via Wireless ADB
+
+Tapping **Start** on the home screen opens the connection terminal. The flow has four phases:
+
+### 1. Port Resolution
+
+Shizuku+ resolves a port in priority order:
+
+| Priority | Source | Notes |
+|----------|--------|-------|
+| 1 | System property (`adb_tcp_port`) | Set when Wireless Debugging is already active |
+| 2 | mDNS discovery | Broadcast by the device when Wireless Debugging is on |
+| 3 | Last saved port | Remembered from the most recent successful connection |
+
+If none are available, the discovery dialog opens and waits for the system to advertise a port.
+
+### 2. TCP Connection
+
+`AdbClient` connects to `127.0.0.1:<port>` using TLS. Up to **8 attempts** with exponential back-off (200 ms → 3 s cap) are made before giving up, handling transient readiness delays after the port is advertised.
+
+If **TCP Mode** is enabled and the active port differs from the stored TCP port, Shizuku+ first connects on the current port and issues `tcpip:<stored_port>` to switch ADB into persistent TCP mode before the main connection.
+
+### 3. Service Launch
+
+Once connected, Shizuku+ runs `libshizuku.so --apk=<path>` over the ADB shell channel. This starts the privileged `shizuku_server` process.
+
+### 4. Binder Wait
+
+After the launch command returns, Shizuku+ waits up to **15 seconds** for the server binder to register. If the binder does not arrive in time, it silently retries once (another 15 s window) before surfacing the timeout error dialog.
+
+On success, the elapsed wait time is shown (`Connected in 1.3s`) and the terminal closes immediately with haptic feedback.
+
+---
+
+## The Connection Terminal
+
+| Element | Behaviour |
+|---------|-----------|
+| **Progress bar** | Indeterminate; visible during connection, hidden on error |
+| **Cancel** | Dismisses the terminal immediately at any point |
+| **Elapsed time** | `"Connected in X.Xs"` logged just before auto-close |
+| **Retry** | Appears in every error dialog; clears the terminal and restarts from phase 2 |
+| **Auto-close** | Terminal closes the moment the binder is confirmed — no artificial delay |
+
+---
+
+## Error Reference
+
+| Error | Meaning | Recovery |
+|-------|---------|---------|
+| **Can't connect to port** | ADB port not reachable — often blocked by a firewall, VPN, or ad-blocker | Whitelist Shizuku+ in any network filtering app |
+| **Service did not start in time** | Server started but binder not received within 30 s total (2 × 15 s) | Check Wireless Debugging is still enabled; tap Retry |
+| **Please pair first** | Device requires pairing before connecting | Go through the pairing flow in Developer Options |
+| **Unable to generate key** | Device KeyStore is broken | May require a factory reset or OEM-specific repair |
+| **SSL handshake failed** | ADB keys are corrupted | Tap "Go to Developer Options" in the dialog and reset ADB keys |
+| **Root not granted** | Root shell is unavailable | Grant root to Shizuku+ in your root manager |
+| **Unexpected error** | Unclassified exception | See the terminal log for details; tap Retry |
+
+---
+
+## Starting via Root
+
+When root is the last-used launch method, Shizuku+ skips ADB entirely:
+
+1. Acquires a root shell via `libsu`.
+2. Runs `libshizuku.so --apk=<path>` as root.
+3. Waits for the binder (same 15 s × 2 logic as the ADB path).
+
+The root path has the same progress indicator, cancel, and retry behaviour as the ADB path.
+
+---
+
+## Background Auto-Start (Boot & Watchdog)
+
+### On Boot
+
+`BootCompleteReceiver` fires on `BOOT_COMPLETED`, `LOCKED_BOOT_COMPLETED`, `MY_PACKAGE_REPLACED`, and HTC/Xiaomi quick-boot broadcasts.
+
+It reads the last launch method and dispatches accordingly:
+
+- **ADB:** Enqueues `AdbStartWorker` via WorkManager with optional Wi-Fi constraint.
+- **Root:** Runs `ShizukuReceiverStarter.rootStart()` directly.
+
+### AdbStartWorker Port Resolution
+
+The worker resolves a port using the same priority order as interactive starts, with one addition: the **saved last port** is tried as a fast-path before launching mDNS discovery. On devices where the port is stable across reboots, this makes background starts significantly faster.
+
+```
+1. System property port → connect immediately
+2. Last saved port      → connect immediately  (fast-path, no discovery needed)
+3. mDNS discovery       → wait up to 15 s for the device to advertise a port
+```
+
+### Watchdog Service
+
+When enabled in Settings, `WatchdogService` runs as a foreground service and monitors the `ShizukuStateMachine` state flow. On a `CRASHED` state:
+
+- Waits for the exponential back-off cooldown (`5 s → 10 s → 20 s … → 5 min cap`).
+- Calls `ShizukuReceiverStarter.start()` to relaunch the service.
+- Resets the crash counter once the service is confirmed running.
+- Shows a crash notification with links to learn more or disable alerts.
+
+`WatchdogWorker` (via WorkManager, every 2 hours) acts as a self-healing fallback in case `WatchdogService` itself is killed by the OS.
+
+---
+
+## Activity Log
+
+Every service start and watchdog restart is logged to the Activity Log (Settings → Activity Log):
+
+| Event | Log entry |
+|-------|-----------|
+| Interactive ADB start | `Service started via ADB on port <N>` |
+| Interactive root start | `Service started via root` |
+| Background worker start | `Service started via background ADB worker on port <N>` |
+| Watchdog restart | `Watchdog: restarting after crash #<N>` |
+
+---
+
+## Last Port Memory
+
+After every successful ADB connection, Shizuku+ saves the port to SharedPreferences (`last_adb_port`). This port is used as a fallback in three places:
+
+- Interactive start (home screen Start button)
+- `AdbStartWorker` background start
+- mDNS discovery dialog (if the saved port is still valid, the dialog resolves immediately)
+
+The saved port is updated on every successful connection, so it always reflects the most recent working configuration.
