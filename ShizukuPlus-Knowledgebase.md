@@ -69,10 +69,15 @@ Steps:
 
 Auto-start requires the `WRITE_SECURE_SETTINGS` permission, which must be granted via ADB. If this permission is missing, a persistent notification will explain the issue with a link to the setup guide.
 
-Grant the permission once with:
+Grant the permission once with ADB, using the package name that matches the build you installed:
 ```bash
+# Shizuku+ (standard build)
 adb shell pm grant af.shizuku.plus.api android.permission.WRITE_SECURE_SETTINGS
+
+# Shizuku+ Drop-In (installs under the stock Shizuku package name)
+adb shell pm grant moe.shizuku.privileged.api android.permission.WRITE_SECURE_SETTINGS
 ```
+If you see `Failure [package not found]`, you're on the other build — run the other command. Not sure which you have? `adb shell pm list packages | grep shizuku` lists the installed package.
 
 Also ensure battery optimization is disabled for Shizuku+ — Samsung OneUI and MIUI are particularly aggressive at killing background processes.
 

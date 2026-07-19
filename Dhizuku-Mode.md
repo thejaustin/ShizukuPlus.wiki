@@ -18,10 +18,17 @@ To enable Dhizuku Mode, you must first set Shizuku+ as the Device Owner using AD
 
 1. Connect your device to a computer with ADB installed (or use a local terminal emulator if you already have root).
 2. Ensure you have removed all accounts (Google, Samsung, etc.) from the device temporarily. Android requires the device to have no accounts before a Device Owner can be set.
-3. Run the following ADB command:
+3. Run the ADB command that matches the build you installed (the receiver class is `af.shizuku.manager.admin.DhizukuAdminReceiver` for both builds; only the package differs):
    ```bash
-   adb shell dpm set-device-owner af.shizuku.plus.api/.admin.DhizukuAdminReceiver
+   # Shizuku+ (standard build)
+   adb shell dpm set-device-owner af.shizuku.plus.api/af.shizuku.manager.admin.DhizukuAdminReceiver
+
+   # Shizuku+ Drop-In (installs under the stock Shizuku package name)
+   adb shell dpm set-device-owner moe.shizuku.privileged.api/af.shizuku.manager.admin.DhizukuAdminReceiver
    ```
+   > **Note:** do **not** shorten the receiver to `.../.admin.DhizukuAdminReceiver` — the class lives in the `af.shizuku.manager` namespace, not the app's package, so the shorthand resolves to a non-existent component. Use the full class name shown above.
+   >
+   > If this fails with `IllegalStateException` / "Not allowed to set the device owner because there are already some accounts on the device", you missed step 2 — Android refuses to provision a Device Owner while any account is present. Remove **all** accounts, then re-run.
 4. Once successful, you can re-add your accounts. Dhizuku Mode will now be active in Shizuku+.
 
 ## Security & Delegation
