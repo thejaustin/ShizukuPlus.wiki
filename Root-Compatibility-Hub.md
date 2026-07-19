@@ -22,6 +22,10 @@ Some apps only know how to ask for privileges the old way — by executing a `su
 3. In your target app, find its **"SU Path"**, **"Binary Path"**, or **"Custom su"** setting and paste the copied path.
 4. Have the app re-check root. It should now succeed.
 
+> ⚠️ **The app must be authorized in Shizuku+ first.** The bridge authenticates as the *calling* app, so that app has to already hold Shizuku+ permission (open Shizuku+, and grant it under the authorized-apps list). If it isn't authorized, the bridge is rejected. **Requires r2149+** — earlier builds hardcoded the wrong identity and the bridge only ever worked for Shizuku+ itself, never third-party apps like Swift Backup.
+>
+> If root still isn't detected, the app may be trying to *execute* the `su` file directly from shared storage, which is often mounted `noexec`. Point the app at a copy in an executable location if it offers one, or use an app that invokes the path via `sh`.
+
 ## Setup (automatic — root mode only)
 
 If Shizuku+ is running in **Root mode**, the hub shows suggested/detected apps with a **Magic Setup** / **Setup All** button that writes the path into each supported app's config for you. This automation is root-only — *"Magic Setup requires Shizuku in Root mode."* In **ADB/Wireless** or **Dhizuku** mode, use the manual steps above (the hub will say *"Manual setup required in ADB mode"*).
