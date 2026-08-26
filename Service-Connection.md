@@ -97,7 +97,7 @@ The worker resolves a port using the same priority order as interactive starts, 
 3. mDNS discovery       → wait up to 15 s for the device to advertise a port
 ```
 
-### Watchdog Service
+### Watchdog
 
 When enabled in Settings, `WatchdogService` runs as a foreground service and monitors the `ShizukuStateMachine` state flow. On a `CRASHED` state:
 
@@ -106,7 +106,17 @@ When enabled in Settings, `WatchdogService` runs as a foreground service and mon
 - Resets the crash counter once the service is confirmed running.
 - Shows a crash notification with links to learn more or disable alerts.
 
-`WatchdogWorker` (via WorkManager, every 2 hours) acts as a self-healing fallback in case `WatchdogService` itself is killed by the OS.
+Two independent layers exist purely because they fail differently, and each covers a gap the other can't:
+
+| Layer | Interval | What it catches |
+|---|---|---|
+| `WatchdogService` | Continuous (state-flow listener) | Fast, in-process recovery from a normal Shizuku crash |
+| `WatchdogWorker` (WorkManager) | Every 2 hours | Restarts `WatchdogService` if the OS killed *just that service* but left the app process alive |
+| `WatchdogAlarmReceiver` (`AlarmManager`) | Every 15 minutes | Restarts everything if the *entire app process* was killed — the case neither of the above can self-detect, because both run inside the process that got killed |
+
+That third layer exists because some OEM battery managers (most notably Samsung One UI's "Sleeping apps" freezer) don't just kill a service — they freeze or kill the *whole process*, watchdog included, on screen lock (#415, #417). A dead or frozen process can't notice its own death. `AlarmManager` alarms are dispatched by the system itself (`system_server`), so the alarm can cold-start a fresh process to check on Shizuku even if the previous one never got the chance to. This needs the `SCHEDULE_EXACT_ALARM` permission for tight timing; if you decline it (or your OEM restricts it), Shizuku+ falls back to an inexact wake automatically — see [Permissions](Permissions#exact-alarms-schedule_exact_alarm).
+
+This is a mitigation, not a full fix — if your OEM's freezer is aggressive enough, the app being fully asleep can still delay recovery by up to the alarm interval. If you're on a Samsung device, exempting Shizuku+ from **Settings → Battery → Background usage limits → Sleeping apps** manually still gives the most reliable result.
 
 ---
 

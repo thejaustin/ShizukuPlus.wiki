@@ -11,6 +11,7 @@ This wiki serves as the central documentation hub for users and developers looki
 *   [**Dhizuku Mode (Device Owner)**](Dhizuku-Mode) — How to configure Shizuku+ as a Device Owner to share privileges securely without root or ADB.
 *   [**AICore+ Automation Bridge**](AICore-Plus-Bridge) — A deep dive into the privileged `AccessibilityService` proxy for AI-driven automation.
 *   [**Root Compatibility Hub**](Root-Compatibility-Hub) — Learn how Shizuku+ acts as a translation layer for legacy root apps (SU Bridge, Module Mocking).
+*   [**Permissions**](Permissions) — Every permission Shizuku+ requests, mapped to the feature it powers and why that feature needs it.
 *   [**Knowledgebase & Troubleshooting**](ShizukuPlus-Knowledgebase) — Answers to common questions and step-by-step fixes for known issues.
 
 ## ⚡ What makes Shizuku+ different?

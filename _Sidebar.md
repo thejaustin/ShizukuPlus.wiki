@@ -4,4 +4,5 @@
 *   [Dhizuku Mode](Dhizuku-Mode)
 *   [AICore+ Automation Bridge](AICore-Plus-Bridge)
 *   [Root Compatibility Hub](Root-Compatibility-Hub)
+*   [Permissions](Permissions)
 *   [Knowledgebase & Troubleshooting](ShizukuPlus-Knowledgebase)
