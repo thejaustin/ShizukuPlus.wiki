@@ -64,6 +64,20 @@ On success, the elapsed wait time is shown (`Connected in 1.3s`) and the termina
 
 ---
 
+## Starting via PC ADB
+
+For devices that can't use Wireless ADB (older Android, or you'd rather use a computer), Shizuku+ can be started with a one-time `adb` command run from a PC. This has to be repeated after every device restart — there's no persistent pairing like Wireless ADB has.
+
+1. **Install platform-tools** on your computer if you don't have `adb` already ([Google's official download](https://developer.android.com/tools/releases/platform-tools)).
+2. **Enable USB debugging**: Settings → About phone → tap "Build number" 7 times to unlock Developer Options, then Settings → Developer options → enable **USB debugging**.
+3. **Connect your device**: plug in via USB (accept the "Allow USB debugging?" prompt on the phone), or use `adb connect <device-ip>:<port>` if you've already got the device reachable over Wi-Fi.
+4. **Get the exact command for your install**: open Shizuku+ → the "Start via ADB" card → **View command**. The path is specific to your device/install, so copy it from there rather than typing it by hand.
+5. **Run it** in a terminal on your computer: `adb shell <the path you copied>`.
+
+If `adb devices` doesn't show your phone, the USB debugging prompt wasn't accepted, or you're on the wrong USB cable/port (some cables are charge-only). If the command runs but nothing happens in the app, see [Error Reference](#error-reference) above — the same failure modes apply.
+
+---
+
 ## Starting via Root
 
 When root is the last-used launch method, Shizuku+ skips ADB entirely:
