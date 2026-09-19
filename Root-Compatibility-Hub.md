@@ -38,10 +38,64 @@ The setting's label and location vary by app — look under the app's settings f
 - **FV File Explorer** — Settings ▸ Root ▸ custom su → paste the path.
 - After setting the path, toggle the app's root option off/on (or restart the app) so it re-probes.
 
+## Command translation layer (what happens under the hood)
+
+The SU Bridge isn't just a `su` shim that shells commands out at ADB privilege — Shizuku+ **intercepts** the commands that flow through it and, wherever the shell UID (2000) is actually allowed to do the work, rewrites them into real Android framework calls. Root apps think they're talking to `su`; under the hood they get the real operation. Only when a command genuinely needs uid 0 does Shizuku+ fall back to *mocking* success so the app doesn't crash.
+
+Two outcomes are possible for any intercepted command:
+
+- **Real reroute** — the command is translated into a framework operation shell UID can perform, and it actually takes effect.
+- **Ghost (mocked success)** — the command needs true root (uid 0) that no framework API exposes, so Shizuku+ returns a successful exit code and does nothing, keeping the app running instead of erroring out.
+
+### Commands that are really translated
+
+| Command the app runs | What Shizuku+ actually does |
+| --- | --- |
+| `iptables … --uid-owner <uid>` (per-app firewall) | Applies a live **NetworkPolicy** block for that UID — `INetworkPolicyManager.setUidPolicy` (metered-background reject) **plus** a `cmd netpolicy` data-saver blacklist entry. Both layers are stacked so the block survives regardless of which one the OS honors. Deleting the rule (`-D`) reverses it. |
+| `resetprop <name>` / `resetprop <name> <value>` | Reads/writes the **real** system property via `SystemProperties.get`/`set`. |
+| `chmod` / `chown` | Applied **for real** first; only if the filesystem rejects it (genuinely root-owned path) does it fall back to mocked success. |
+| build.prop writes | Redirected to a user-writable shadow copy under `/data/local/tmp/shizuku_proxy` — tweakers can edit "system" properties rootlessly without touching the real read-only `build.prop`. |
+| `busybox <applet> …`, `toybox <applet> …`, `toolbox <applet> …` | The multiplexer wrapper is **unpacked** so the applet (e.g. `mount`, `iptables`, `chmod`) hits the same interception hooks it would if called directly. |
+
+### Commands that are ghosted (mocked success)
+
+These genuinely require uid 0 that no shell-level framework API grants, so they return fake success to keep the app alive:
+
+- `insmod` / `rmmod` — kernel module load/unload
+- `dd` targeting `/dev/block/…` — partition flashing
+- `reboot`, recovery, soft-reboot — power/reboot commands
+- OverlayFS mounts simulating a read-write `/system`
+- `chattr +i` and similar immutable-flag operations
+
+> Because of this split, an app can genuinely block another app's data with the SU Bridge (real NetworkPolicy), while a ROM flasher pointed at the same bridge will *appear* to succeed but safely do nothing.
+
+## Rootless bridge & mocking toggles
+
+The command-translation behavior is governed by per-feature switches in **Settings ▸ Root Integration** (grouped into collapsible categories). They fall into two buckets:
+
+**Rootless Bridges** — real work, shell UID permitting:
+
+- **build.prop Redirection** — shadow-copies `build.prop` to a writable path and redirects writes there.
+- **Automatic Grant** (`root_auto_grant`) — auto-approves bridge requests from already-authorized apps.
+- **Root File Interceptor** — routes privileged file operations through the framework.
+
+**Mocking & Simulation** — fake success for genuinely root-bound operations (leave off unless an app needs it):
+
+- **Firewall Success Mocking** — fakes `iptables` success only when a real NetworkPolicy block can't be applied.
+- **Magisk Mocking** — answers Magisk/`su` presence probes so apps believe root is available.
+- **BusyBox Mocking** — reports a BusyBox install for apps that check for one.
+- **OverlayFS System Ghosting** *(experimental)* — simulates a writable `/system`.
+- **Kernel Driver Ghosting** — fakes `insmod`/`rmmod`.
+- **Partition Flash Ghosting** — fakes `dd` to `/dev/block/`.
+- **Power State Ghosting** — swallows `reboot`/recovery commands so a misbehaving app can't restart the device.
+- **Stealth Mode** — hides Shizuku+/ADB traces from apps that scrutinize their environment.
+
+> ⚠️ The ghosting toggles make root apps *believe* an operation succeeded. Use them to stop crashes, not to accomplish something that physically needs root — a flash or module load will not actually happen.
+
 ## Limitations
 
 - Apps that hard-code `/system/bin/su` (or similar) with **no** override setting can't be pointed at the bridge — they need real root, or native Shizuku support.
-- The bridge relays commands with Shizuku's privilege level, which is **shell/ADB**, not full root. Commands that genuinely need uid 0 (not just shell) may still fail; that's a limitation of the underlying privilege, not the bridge.
+- The bridge runs at Shizuku's privilege level, which is **shell/ADB (uid 2000)**, not full root. Where shell UID is enough, commands are *really* translated into framework operations (see [Command translation layer](#command-translation-layer-what-happens-under-the-hood) above). Commands that genuinely need uid 0 are either ghosted (mocked success) or fail — that's a limitation of the underlying privilege, not the bridge.
 - For apps that support Shizuku *directly* (many modern ones do), prefer that over the SU Bridge — it's more robust than shelling out through a wrapper.
 
 ## Related

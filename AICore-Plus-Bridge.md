@@ -20,6 +20,20 @@ The bridge exposes powerful, low-latency methods to authorized clients:
 *   `performTap(x, y)`: Simulates a physical screen tap at specific coordinates.
 *   `performSwipe(startX, startY, endX, endY, durationMs)`: Simulates a physical swipe gesture, mimicking human interaction.
 
+## Enablement & feature flags
+
+The bridge is **off by default for its automation actions** and layered behind three cascading toggles (Settings → Shizuku+ features → *Intelligence Bridge*). Each depends on the one above it:
+
+| Toggle (UI name) | Feature key | Default | Gates |
+|------------------|-------------|---------|-------|
+| **Intelligence Bridge** | `ai_core_plus` | **On** | The bridge binder itself. With this off, the server returns no AICore+ interface at all. |
+| **AI Core (Master)** | `ai_core_master` | Off | Privileged screen-context reads — `dumpHierarchy`/native window crawler and NPU scheduling (also requires `npu_acceleration`). |
+| **Experimental AI Automation** | `ai_core_experimental` | Off | The input-injection actions — `performTap`, `performSwipe`, gesture dispatch. |
+
+Both the server (`AICorePlusImpl`) and the manager-side `AICorePlusService` re-check these flags on **every** call, so a client can't reach tap/swipe/dump unless the user has explicitly opted into the experimental tier. Because `ai_core_master` and `ai_core_experimental` both depend on `ai_core_plus`, turning the master Intelligence Bridge toggle off force-disables everything beneath it.
+
+> **Experimental status:** the tap/swipe/hierarchy actions are gated behind *Experimental AI Automation* precisely because they're still maturing. Expect behaviour to change, and don't build a production automation flow on them without the toggle enabled and tested on your device.
+
 ## Privacy & Security
 
 The AICore+ Bridge is designed with security in mind:

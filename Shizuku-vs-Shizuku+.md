@@ -30,9 +30,12 @@ Shizuku+ goes beyond simple shell execution by exposing stable, version-agnostic
 *   **Use Case:** Enables advanced AI-driven automation (like Tasker + GPT) to interact with any app without root.
 
 ### Root Compatibility Hub (SU Bridge)
-Shizuku+ acts as a translation layer for legacy apps.
-*   **SU Wrapper:** Provides a `/system/bin/su` drop-in replacement that routes commands through the Shizuku binder.
-*   **Module Mocking:** Can fool apps into thinking Magisk or BusyBox is installed to unlock advanced features in legacy tools.
+Shizuku+ acts as a translation layer for legacy root apps — **but it is not a real `su` binary and grants no actual root.** Because the privileged server runs at the shell UID (2000, ADB-level), it can't install anything into `/system/bin`.
+*   **Command interception, not a drop-in binary:** the server hooks its own process-spawn path (`newProcess()` / `Runtime.exec()`). When an app shells out to `su -c <cmd>`, bare `su`, or an interactive `su`, the bridge reroutes the command through the existing shell-UID process instead of a `/system/bin/su` executable.
+*   **Real vs. mocked translation:** operations the shell UID can actually perform run for real (e.g. `iptables --uid-owner` → `INetworkPolicyManager`, `resetprop` → `SystemProperties`, `chmod`/`chown` on writable targets). Genuinely root-only operations return a mocked success so legacy apps don't error out. Writable "shadow" copies of protected files (e.g. `build.prop`) are staged under an app-writable proxy path (`/data/local/tmp/shizuku_proxy`) and the command is rewritten to point there.
+*   **Module Mocking:** can fool apps into thinking Magisk or BusyBox is installed to unlock advanced features in legacy tools.
+
+See the [Root Compatibility Hub](Root-Compatibility-Hub) page for the full command-translation table.
 
 ## 3. Performance & Stability Improvements
 

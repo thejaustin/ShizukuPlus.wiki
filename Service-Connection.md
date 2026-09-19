@@ -15,10 +15,19 @@ Shizuku+ resolves a port in priority order:
 | Priority | Source | Notes |
 |----------|--------|-------|
 | 1 | System property (`adb_tcp_port`) | Set when Wireless Debugging is already active |
-| 2 | mDNS discovery | Broadcast by the device when Wireless Debugging is on |
-| 3 | Last saved port | Remembered from the most recent successful connection |
+| 2 | Loopback probe (`127.0.0.1:5555`, then last/custom port) | `AdbPortProber` opens a fast TCP socket (150 ms timeout) — works with no Wi-Fi, over 5G/LTE, or fully offline |
+| 3 | mDNS discovery | Broadcast by the device when Wireless Debugging is on |
+| 4 | Last saved port | Remembered from the most recent successful connection |
 
 If none are available, the discovery dialog opens and waits for the system to advertise a port.
+
+### Starting without Wi-Fi (5G / LTE / offline)
+
+Android disables mDNS advertisement on cellular data, which historically made Wireless Debugging look "broken" whenever you weren't on Wi-Fi. Shizuku+ works around this by probing the loopback interface directly:
+
+- **`AdbPortProber`** opens a TCP socket to `127.0.0.1` on candidate ports (standard `5555` first, then your last-used and custom TCP ports). If ADB's TCP/IP mode is already listening, the connection is instant — no Wi-Fi and no mDNS required. This enables a 1-tap start on cellular or with the network fully off.
+- The **connection dialog polls loopback live**, so it connects the moment port `5555` (or a Mobile Hotspot) starts listening.
+- When mDNS genuinely is the only option, the dialog surfaces a diagnostic banner and a **Mobile Hotspot** launcher, explaining that enabling the hotspot lets Wireless Debugging work over 5G.
 
 ### 2. TCP Connection
 
@@ -107,9 +116,12 @@ The worker resolves a port using the same priority order as interactive starts, 
 
 ```
 1. System property port → connect immediately
-2. Last saved port      → connect immediately  (fast-path, no discovery needed)
-3. mDNS discovery       → wait up to 15 s for the device to advertise a port
+2. Loopback probe       → connect immediately  (127.0.0.1:5555 / last / custom port)
+3. Last saved port      → connect immediately  (fast-path, no discovery needed)
+4. mDNS discovery       → wait up to 15 s for the device to advertise a port
 ```
+
+**Cellular / 5G auto-reconnect:** background reconnection previously refused to run whenever Wi-Fi was off, because the worker's Wi-Fi constraint (`EnvironmentUtils.isWifiRequired()`) was unconditional. It now returns `false` — i.e. Wi-Fi is *not* required — when TCP mode is on, when `adb_tcp_port` is set, or when a loopback probe finds `5555`/the last port already listening. So if ADB TCP/IP is active, the service auto-reconnects after a reboot even on cellular data with no Wi-Fi in range.
 
 ### Watchdog
 

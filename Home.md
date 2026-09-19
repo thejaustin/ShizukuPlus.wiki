@@ -10,8 +10,15 @@ This wiki serves as the central documentation hub for users and developers looki
 *   [**Service Connection & Start Flow**](Service-Connection) — How ADB/root connection works, error handling, background auto-start, Watchdog, and last-port memory.
 *   [**Dhizuku Mode (Device Owner)**](Dhizuku-Mode) — How to configure Shizuku+ as a Device Owner to share privileges securely without root or ADB.
 *   [**AICore+ Automation Bridge**](AICore-Plus-Bridge) — A deep dive into the privileged `AccessibilityService` proxy for AI-driven automation.
-*   [**Root Compatibility Hub**](Root-Compatibility-Hub) — Learn how Shizuku+ acts as a translation layer for legacy root apps (SU Bridge, Module Mocking).
+*   [**Root Compatibility Hub**](Root-Compatibility-Hub) — Learn how Shizuku+ acts as a translation layer for legacy root apps (SU Bridge, command translation, module mocking/ghosting).
+*   [**Device Control**](Device-Control) — Rootless control of connectivity, display, audio, appearance, and power via the privileged service.
+*   [**App Backup & Restore**](App-Backup) — Back up and restore APKs, app data, external/OBB data, permissions, and freeze state without root.
+*   [**Permission Manager**](Permission-Manager) — Grant and revoke permissions — including privileged signature permissions Settings won't expose.
 *   [**Permissions**](Permissions) — Every permission Shizuku+ requests, mapped to the feature it powers and why that feature needs it.
+*   [**Automation**](Automation) — The event-driven rule engine: network firewall, app auto-hide, and per-app Binder Firewall profiles.
+*   [**Scripting**](Scripting) — Save named shell snippets and run them on demand or automatically each time the service starts.
+*   [**System Hub**](System-Hub) — Live server diagnostics: uptime, connection count, memory, and an inline activity log.
+*   [**Plus API Reference**](Plus-API-Reference) — Developer catalog of every `ShizukuPlusAPI` bridge (Device Control, Backup, Storage, Inspection, AI, and more).
 *   [**Knowledgebase & Troubleshooting**](ShizukuPlus-Knowledgebase) — Answers to common questions and step-by-step fixes for known issues.
 
 ## ⚡ What makes Shizuku+ different?
