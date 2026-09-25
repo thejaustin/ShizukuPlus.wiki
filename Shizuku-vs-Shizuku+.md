@@ -49,7 +49,8 @@ A real-time diagnostic engine that monitors for vendor-specific "app killers" (l
 
 ## 4. UI/UX Refinement
 *   **Material 3 Expressive:** Uses the latest M3 design language with spring animations and adaptive shapes.
-*   **In-App Changelogs:** Direct access to release notes upon update.
+*   **In-App Changelogs:** After each update, a Material Expressive bottom sheet appears showing every release you missed since your previous install — not just the version you just installed. Older releases are surfaced as tappable chips that open the corresponding GitHub release page so you can dig into details without leaving the app.
+*   **Simplified release versioning:** Builds are identified as `r{N}` (e.g. `r2700`) where N is the total commit count, making it easy to see at a glance how far apart two builds are.
 *   **Bulk Management:** Industrial-grade permission management for power users with hundreds of apps.
 
 ---

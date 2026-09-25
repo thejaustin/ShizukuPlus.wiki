@@ -144,6 +144,34 @@ Activity logging must be enabled in Settings. If it was recently enabled, only e
 
 ---
 
+## Updates & Release Notes
+
+### The "What's New" dialog showed releases I already knew about
+
+The dialog intentionally shows every release since your previous install — not just the one you just updated to. Development moves fast; if you updated from, say, `r2640` to `r2680`, there may have been five or six separate builds in between with distinct features and fixes. The dialog surfaces all of them so you don't miss anything.
+
+The **newest release** gets a full scrollable notes view at the top. **Older missed releases** appear as horizontal chips below it; tap any chip to open that release's GitHub page with its full notes.
+
+---
+
+### I don't see a "What's New" dialog after updating
+
+The dialog fires once per version bump and is suppressed if the app is offline at the time (it fetches release notes from GitHub). It won't re-appear the next launch — the intent is not to nag. To see what changed, visit the [Releases page](https://github.com/thejaustin/ShizukuPlus/releases) on GitHub.
+
+---
+
+### What does the version number like "r2700" mean?
+
+`r{N}` is the total number of commits in the repository's history. Each push to master increments it, so the gap between two version numbers tells you exactly how many commits are between them. There is no separate major/minor version — the commit count is the only number that matters for comparing builds.
+
+---
+
+### Is Shizuku+ available in Chinese?
+
+Yes. **Simplified Chinese (zh-Hans)** is fully translated as of September 2026. If your device is set to Simplified Chinese, the app will display in Chinese automatically. **Traditional Chinese (zh-Hant)** is not yet available — contributions welcome via Crowdin.
+
+---
+
 ## Device Compatibility
 
 ### Does Shizuku+ work on Android 14+ / OneUI 8+?
