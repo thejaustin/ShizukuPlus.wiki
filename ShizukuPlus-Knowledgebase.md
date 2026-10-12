@@ -113,8 +113,9 @@ If the Watchdog notification fires frequently, the service is being killed by th
 1. Disable battery optimization for Shizuku+ in system settings.
 2. Add Shizuku+ to any "protected apps" or "never sleep" lists your ROM provides.
 3. Disable Auto Blocker (Samsung) or equivalent on your device.
+4. Run **Service Doctor** from the home screen to check and resolve vendor-specific restrictions automatically.
 
-The Watchdog notification includes a **Learn More** link and a **Turn Off Alerts** option if you prefer not to see notifications for restarts.
+The Watchdog notification includes a **Learn More** link and a **Turn Off Alerts** action. Crash notifications are strictly throttled (60-second cooldown), post silently on low-importance channels, and can also be muted at any time via **Settings → Startup & Behavior → Watchdog Crash Alerts**.
 
 ---
 

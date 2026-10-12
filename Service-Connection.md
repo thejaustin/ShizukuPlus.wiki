@@ -135,7 +135,14 @@ When enabled in Settings, `WatchdogService` runs as a foreground service and mon
 - Waits for the exponential back-off cooldown (`5 s → 10 s → 20 s … → 5 min cap`).
 - Calls `ShizukuReceiverStarter.start()` to relaunch the service.
 - Resets the crash counter once the service is confirmed running.
-- Shows a crash notification with links to learn more or disable alerts.
+- Shows a crash notification with links to learn more or disable alerts. Crash alerts are strictly rate-limited with a 60-second cooldown (`CRASH_NOTIFICATION_COOLDOWN_MS`), flagged with `setOnlyAlertOnce(true)`, demoted to low-priority silent notifications, and can be completely disabled in **Settings → Startup & Behavior → Watchdog Crash Alerts**.
+
+### Notification Anti-Fatigue & Overwhelm Protection
+
+All background service notifications, auto-reconnect warnings, downloader progress bars, and pairing prompts enforce anti-fatigue safeguards:
+- **Rate-Limiting & Cooldowns:** Minimum 60-second cooldown on error notifications (`ERROR_NOTIFICATION_COOLDOWN_MS`) and crash alerts prevents buzzing loops during reboots or network reconnects.
+- **Silent Alert Channels:** Notifications are posted on low-priority or silent notification channels (`setSilent(true)` / `setOnlyAlertOnce(true)`) to prevent repetitive heads-up popups and sound bombardment.
+- **User Control:** Dedicated setting in **Settings → Startup & Behavior** to toggle Watchdog crash alerts on or off according to user preference.
 
 Two independent layers exist purely because they fail differently, and each covers a gap the other can't:
 
