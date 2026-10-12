@@ -16,7 +16,7 @@ The Metrics tab polls the running server **once per second** and shows three liv
 | **Active connections** | `client_count` | Number of authorized apps currently holding a live binder to the server. |
 | **Memory usage** | `mem_total` / `mem_free` / `mem_max` | Server-process heap: *used* (`total − free`) over *max allowed*. If the runtime reports an uncapped max, the label shows "Uncapped" instead of a ceiling. |
 
-These stats come from the Plus-only `IAICorePlus.getServerStats()` extension. If Shizuku+ is connected to a **stock or mismatched server** that doesn't implement that extension, the Metrics tab simply stays at its default values — this is expected, not an error.
+These stats come from the Plus-only `IAICorePlus.getServerStats()` extension. On startup, `ai_core_plus` is automatically enabled in the server's default feature whitelist alongside core bridge features, and the Metrics screen automatically self-heals by synchronizing manager flags if the extension is not yet initialized. If Shizuku+ is connected to a **stock Shizuku server** that doesn't implement that extension, the Metrics tab displays a compatibility notice.
 
 Because polling is tied to the screen being visible, it stops when you leave the Hub, so it has no ongoing battery cost.
 

@@ -21,14 +21,14 @@ This wiki serves as the central documentation hub for users and developers looki
 *   [**Plus API Reference**](Plus-API-Reference) — Developer catalog of every `ShizukuPlusAPI` bridge (Device Control, Backup, Storage, Inspection, AI, and more).
 *   [**Knowledgebase & Troubleshooting**](ShizukuPlus-Knowledgebase) — Answers to common questions and step-by-step fixes for known issues.
 
-## ⚡ What makes Shizuku+ different?
+## 🎨 Home Screen & Interface Customization
 
-Shizuku+ goes beyond simple shell execution by exposing stable, version-agnostic bridges to internal Android system services. Key enhancements include:
+Shizuku+ features a fully customizable Material 3 expressive home screen:
 
-*   **Universal Privilege Provider:** Combine Root, ADB Shell, and Device Owner privileges seamlessly.
-*   **Resilient Connection Engine:** Smart port memory, silent auto-retry, progress feedback, and plain-language error dialogs make starting the service fast and reliable.
-*   **Transparent Shell Interceptor:** Automatically routes common `pm`, `am`, and `settings` commands through high-performance native APIs, speeding up execution by up to 10x.
-*   **Overlay Manager Plus (OMP):** Bypasses Android 14+ / OneUI 8+ restrictions to enable rootless theming (e.g., Hex Installer, Substratum).
-*   **Service Doctor / Watchdog:** A real-time engine that detects crashes and restarts the service automatically with exponential back-off — every event logged to the Activity Log.
+*   **Drag-to-Reorder & Edit Mode:** Long-press any card to enter Edit Mode. Cards can be freely rearranged with natural spring physics, live sibling reflow animations, dynamic corner-radius morphing on pickup, and tactile haptic feedback.
+*   **Card Visibility:** Toggle optional cards (Terminal, Root, Wireless ADB, Automation, Backup, Device Control, Learn More) using the eye icon in Edit Mode. Hiding optional cards preserves the essential Server Status and Authorized Apps cards.
+*   **Full Screen Reader & Switch Accessibility:** Full TalkBack and keyboard navigation support. Users can focus any card or its drag handle directly and trigger custom accessibility actions (*"Move card up"* / *"Move card down"*) with live spoken position announcements.
+*   **Responsive Multi-Window & Tablet Layout:** Automatically shifts into an adaptive two-column grid on tablets, foldables, and large screens (width ≥ 600dp), while keeping the Server Status and Authorized Apps banner full-width for visual balance.
+*   **Floating Navigation Bar (Experimental):** An optional floating bottom pill bar lets you jump effortlessly between Home, Authorized Apps, Feature Hub, and Settings. Can be toggled on/off in **Settings → Personalization**.
 
 For developer integration, check out the [Plus APIs documentation](https://github.com/thejaustin/ShizukuPlus-API).

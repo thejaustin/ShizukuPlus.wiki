@@ -8,30 +8,35 @@ This page documents how Shizuku+ starts its privileged service, how connection e
 
 Tapping **Start** on the home screen opens the connection terminal. The flow has four phases:
 
-### 1. Port Resolution
+### 1. Port & Interface Resolution
 
-Shizuku+ resolves a port in priority order:
+Shizuku+ resolves candidate connections adaptively in priority order:
 
 | Priority | Source | Notes |
 |----------|--------|-------|
 | 1 | System property (`adb_tcp_port`) | Set when Wireless Debugging is already active |
-| 2 | Loopback probe (`127.0.0.1:5555`, then last/custom port) | `AdbPortProber` opens a fast TCP socket (150 ms timeout) — works with no Wi-Fi, over 5G/LTE, or fully offline |
-| 3 | mDNS discovery | Broadcast by the device when Wireless Debugging is on |
-| 4 | Last saved port | Remembered from the most recent successful connection |
+| 2 | Adaptive multi-interface probe (`127.0.0.1:5555`, `::1`, `wlan0`, then last/custom port) | `AdbPortProber` probes candidate loopback and local network addresses in parallel with a fast 150 ms timeout |
+| 3 | mDNS discovery | Broadcast by the device when Wireless Debugging is on (with IPv6 zone-stripping and network interface validation) |
+| 4 | Last saved port | Remembered from the most recent successful connection (verified live before use) |
 
 If none are available, the discovery dialog opens and waits for the system to advertise a port.
 
-### Starting without Wi-Fi (5G / LTE / offline)
+### Adaptive Multi-Interface & Starting without Wi-Fi
 
-Android disables mDNS advertisement on cellular data, which historically made Wireless Debugging look "broken" whenever you weren't on Wi-Fi. Shizuku+ works around this by probing the loopback interface directly:
+Android disables mDNS advertisement on cellular data, and some OEM skins (MagicOS, HyperOS, OxygenOS) bind debugging or pairing daemons to network interface IPs rather than `127.0.0.1`. Shizuku+ resolves this with adaptive probing:
 
-- **`AdbPortProber`** opens a TCP socket to `127.0.0.1` on candidate ports (standard `5555` first, then your last-used and custom TCP ports). If ADB's TCP/IP mode is already listening, the connection is instant — no Wi-Fi and no mDNS required. This enables a 1-tap start on cellular or with the network fully off.
-- The **connection dialog polls loopback live**, so it connects the moment port `5555` (or a Mobile Hotspot) starts listening.
-- When mDNS genuinely is the only option, the dialog surfaces a diagnostic banner and a **Mobile Hotspot** launcher, explaining that enabling the hotspot lets Wireless Debugging work over 5G.
+- **Adaptive Multi-Interface Probing:** `AdbPortProber` enumerates candidate addresses (`127.0.0.1`, IPv6 `::1`, and active network interface IPs such as `wlan0`) and probes them in parallel. If any candidate responds within 150 ms, Shizuku+ connects directly without waiting for mDNS.
+- **Starting on 5G / LTE / Offline:** When ADB's TCP/IP mode is listening, loopback probing connects instantly with zero Wi-Fi required.
+- **Local / Offline LAN Reconnection:** `ReconnectTrigger` no longer requires public internet (`NET_CAPABILITY_INTERNET`), allowing Wireless Debugging to reconnect seamlessly on private/offline development Wi-Fi networks while still honoring network trust policies.
 
-### 2. TCP Connection
+### 2. TCP Connection & One-Prompt Authorization
 
-`AdbClient` connects to `127.0.0.1:<port>` using TLS. Up to **8 attempts** with exponential back-off (200 ms → 3 s cap) are made before giving up, handling transient readiness delays after the port is advertised.
+`AdbClient` connects using TLS. Key connection features include:
+
+- **Adaptive Connect Failover:** `AdbStarter.connectAdaptive` dynamically attempts connections across all candidate hosts with exponential backoff on refusal.
+- **Adaptive TLS Pairing:** `AdbPairingClient` probes candidate interface addresses dynamically during TLS handshake, preventing pairing timeouts on devices where pairing binds to interface IPs.
+- **Single "Allow USB debugging?" Prompt:** Earlier versions disconnected after a short timeout and reconnected, causing `adbd` to queue duplicate authorization dialogs for every key offer. `AdbClient` now holds the socket connection open (up to 5 minutes) while waiting for user confirmation, and background workers enforce `ExistingWorkPolicy.KEEP` so unattended devices never get flooded with duplicate prompts.
+- **Notification Loop Suppression:** Automatic background reconnects verify that `WRITE_SECURE_SETTINGS` is granted before running, suppressing repetitive alert notifications during device boots or network switches.
 
 If **TCP Mode** is enabled and the active port differs from the stored TCP port, Shizuku+ first connects on the current port and issues `tcpip:<stored_port>` to switch ADB into persistent TCP mode before the main connection.
 

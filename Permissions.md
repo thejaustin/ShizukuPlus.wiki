@@ -60,6 +60,17 @@ Compatibility permission so apps built against the original Shizuku API (which p
 
 ---
 
+## 🔒 Permission Persistence Guarantee
+
+In earlier versions of Shizuku, permission changes were batched in memory and written to disk only after a 10-second delay. If the server stopped, crashed, or was killed for a restart within that window, recent permission grants or revokes were lost.
+
+Shizuku+ implements a hardened persistence model:
+* **Immediate Disk Writes:** Grants, revokes, and removals are serialized and dispatched to disk immediately.
+* **Bounded Exit Flush:** On service shutdown or unexpected crashes, the server flushes pending writes on a dedicated thread with a strict 2-second bound before exiting.
+* **Integrity Checks & Exponential Backoff:** Config writes verify atomic file descriptors and byte lengths, retrying failed writes automatically with exponential backoff (1s, 2s, 4s, 8s, 10s) to prevent permission state loss.
+
+---
+
 ## What Shizuku+ deliberately does *not* request
 
 If you're comparing manifests: no `ACCESS_FINE_LOCATION`/`ACCESS_COARSE_LOCATION` (the Wi-Fi/nearby-devices permissions above are explicitly `neverForLocation`), no `READ_CONTACTS`/`READ_SMS`/`READ_CALL_LOG` or other personal-data permissions, no advertising ID, no analytics SDK beyond crash reporting (Sentry — see [Knowledgebase](ShizukuPlus-Knowledgebase) for what that does and doesn't send). If a future feature needs something in that territory, it'll be documented here before it ships, not after.
