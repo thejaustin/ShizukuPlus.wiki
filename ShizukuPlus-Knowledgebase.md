@@ -133,6 +133,36 @@ Long-press actions are configurable per-action in **Settings → App Management*
 
 ---
 
+### Which File Managers and Shizuku Apps are supported?
+
+Shizuku+ maintains a built-in verified knowledgebase of Shizuku-compatible apps and file managers (synced directly from master and curated alongside the `awesome-shizuku` catalog):
+
+- **File Managers**:
+  - **Material Files** (`me.zhanghai.android.files`): Open-source Material Design file manager with full rootless access to `Android/data` and `Android/obb` via Shizuku.
+  - **Cx File Explorer** (`com.ace.ex.file.manager`): Clean local, cloud, and network file manager with Shizuku support for restricted paths.
+  - **FV File Explorer / FolderV** (`com.folderv.file`): Full `Android/data` and `Android/obb` access on modern Android versions without root.
+  - **MiXplorer / MiXplorer Silver** (`com.mixplorer`): Fast archive operations, batch APK installer, and storage proxy access.
+  - **Solid Explorer** (`pl.solidexplorer2`): Dual-pane browsing with elevated storage access.
+  - **ZArchiver** (`ru.zdevs.zarchiver`): Advanced archive creation and extraction in restricted directories.
+  - **Butler** (`eu.darken.butler`), **Total Commander** (`com.ghisler.android.TotalCommander`), **X-Plore** (`com.lonelycatgames.Xplore`), and **MT Manager** (`bin.mt.plus`).
+- **Package Management & System Debloat**:
+  - **App Manager** (`io.github.muntashirakon.AppManager`): Full-featured package manager, permission controller, and AppOps manager.
+  - **Canta** (`io.github.samolego.canta`): Safe system debloater powered by the Universal Android Debloater rules.
+  - **Install with Options** (`dev.zwander.installwithoptions`): Advanced APK installer allowing downgrade, SDK target bypass, and multi-split installs.
+  - **Inure** (`app.simple.inure`): Comprehensive application analysis, tracker disabling, and uninstaller.
+  - **ShizuStore** (`me.timschneeberger.shizustore`): Dedicated app store for discovering and silently installing Shizuku-powered apps.
+- **System Theming & Utilities**:
+  - **ColorBlendr** (`com.drdisagree.colorblendr`): Material You color palette and dynamic theme customizer.
+  - **Hex Installer** (`project.vivid.hex.module.installer`): Deep theming engine for Samsung One UI via overlay bridge.
+  - **SystemUI Tuner** (`com.zacharee1.systemuituner`): Lockscreen, status bar, and ambient display tuner.
+  - **LinkSheet** (`fe.linksheet`): System URL resolver and browser redirector.
+  - **Key Mapper** (`io.github.sds100.keymapper`): Hardware button and gesture remap engine with privileged key injection.
+- **Terminals & Shells**:
+  - **aShell** (`in.hridayan.ashell`): Local ADB shell interface with batch scripts.
+  - **Termux** (`com.termux`): Privileged shell access via `rish` without network sockets.
+
+---
+
 ## Activity Log
 
 ### Where is the Activity Log?
