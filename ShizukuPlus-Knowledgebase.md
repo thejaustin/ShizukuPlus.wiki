@@ -65,6 +65,25 @@ Steps:
 
 ---
 
+### Service disconnects immediately when unplugging USB / OTG cable
+
+If you activated Shizuku+ over USB (e.g. from a PC or a secondary device running aShell You via USB-OTG) and the server stops the moment the cable is disconnected:
+
+**Why this happens:**
+1. **adbd lifecycle tied to USB**: By default, Android attaches `adbd` to the USB gadget interface. When the USB cable is removed, Android's `UsbDeviceManager` resets the USB configuration, stopping `adbd`. Any child processes running within `adbd`'s cgroup (like the Shizuku server) receive `SIGHUP` and are terminated by Android `init`.
+2. **Missing TCP mode**: Without a persistent TCP port, `adbd` does not listen on loopback (`127.0.0.1:5555`), making on-device local restarts impossible after unplugging.
+
+**How Shizuku+ fixes this:**
+- The updated starter binary isolates `shizuku_plus_server` into an independent cgroup (`setsid()`, `switch_cgroup()`, and ignores `SIGHUP`), preventing process termination when the USB session closes.
+- The starter command and server startup automatically configure `persist.adb.tcp.port 5555` and disable ADB authorization timeout (`adb_allowed_connection_time 0`), keeping `adbd` listening over local loopback (`127.0.0.1:5555`) so Shizuku+ can reconnect and restart without a cable.
+
+**Recommended Device Settings:**
+1. **Use `adb tcpip 5555`**: When launching from a host PC or second device, use `adb tcpip 5555 && adb shell <command>` (the default copied command in Shizuku+).
+2. **Default USB Configuration**: In **Developer Options → Default USB configuration**, select **No data transfer** (or *Charging only*). On Samsung One UI and other custom ROMs, defaulting to MTP/File Transfer causes Android to aggressively tear down the ADB gadget on disconnect.
+3. **Disable ADB Authorization Timeout**: In **Developer Options**, enable **Disable adb authorization timeout**.
+
+---
+
 ### Shizuku+ isn't starting on boot for me
 
 Auto-start requires the `WRITE_SECURE_SETTINGS` permission, which must be granted via ADB. If this permission is missing, a persistent notification will explain the issue with a link to the setup guide.
