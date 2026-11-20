@@ -231,3 +231,79 @@ Yes. Shizuku+ specifically targets Samsung OneUI and Android 14+ restrictions. T
 ### Does it work with Secure Folder?
 
 Yes — Shizuku+ has robust cross-user binder sharing that allows it to serve apps running in the Secure Folder (user profile > 0).
+
+---
+
+## Service Doctor checks
+
+Each row in **Service Doctor** opens the section below that matches it. The **Fix** button does what is described here for you; the steps are listed in case you'd rather do them by hand.
+
+### Battery optimization
+
+Android may kill Shizuku+ in the background while battery optimization is on for it. Turn it off for Shizuku+ (App info → Battery → Unrestricted, or the system's "ignore battery optimizations" prompt). Start on Boot and the Watchdog both depend on this. If the service still stops on its own, see [Shizuku keeps stopping randomly](#shizuku-keeps-stopping-randomly).
+
+### Background limits
+
+Android has put Shizuku+ in background-restricted mode. Go to App info → Battery and set it to **Unrestricted**. Without this the Watchdog can't be relied on to bring the service back.
+
+### Phantom Process Killer
+
+Android 12–15+ can kill Shizuku+ when too many child processes run. The **Fix** button attempts to disable that limit. On Samsung phones, also turn off **Auto Restart** in Device Care, which can kill background services overnight, and add Shizuku+ to **Never sleeping apps**.
+
+### Samsung Auto Blocker
+
+Auto Blocker silently blocks ADB commands on One UI 7/8+. Turn it **off**. If Wireless Pairing still fails on One UI 7/8, try Split Screen mode with Shizuku+ and Developer Options open at the same time.
+
+### Samsung Maximum Restrictions
+
+On One UI 8+, **Maximum Restrictions** inside Auto Blocker disables ADB. It must be off for Shizuku+ to start.
+
+### Xiaomi and HyperOS
+
+- Enable **USB debugging (Security settings)** in Developer Options.
+- Open Battery settings and set Shizuku+ to **No restrictions**; HyperOS kills background processes at its Doze interval (about 30 minutes) unless this is set.
+- Grant **Autostart**.
+
+### ColorOS and OxygenOS
+
+For Oppo, Realme and OnePlus: turn off **Permission Monitoring** in Developer Options, enable **Auto-Launch**, and set Shizuku+ to **No restrictions**, or ColorOS will kill the background service.
+
+### TCL auto-start
+
+Add Shizuku+ to the **Auto-start** and **High background power consumption** allowlists in Settings.
+
+### Wireless debugging is off
+
+In ADB mode, Wireless debugging must be on for Shizuku+ to start after a reboot. If Shizuku+ can't find it, see [I see "Can't connect to wireless debugging service"](#i-see-cant-connect-to-wireless-debugging-service).
+
+### Local Network Access
+
+Android 16/17 requires this permission to discover and connect to the wireless-debugging service. Without it Shizuku+ silently fails to start in ADB mode. The **Fix** button grants it.
+
+### Port discovery keeps timing out
+
+Finding the Wireless debugging port is timing out repeatedly on this network. The fix turns on **TCP mode** (port 5555) so Shizuku+ can start without searching for the port.
+
+### ADB key problems
+
+Either the ADB key couldn't be read from the keystore, or the "Allow USB debugging" prompt keeps going unanswered. The fix makes a new ADB key; then tap **Start** and allow the prompt once. See also [SSL handshake failed / ADB keys are corrupted](#ssl-handshake-failed--adb-keys-are-corrupted).
+
+### Secure Settings permission
+
+Auto-start needs `WRITE_SECURE_SETTINGS`, granted once over ADB. See [Shizuku+ isn't starting on boot for me](#shizuku-isnt-starting-on-boot-for-me) for the exact commands for each build.
+
+### Secure Folder and secondary users
+
+Shizuku+ works best in the Main User (Owner). Inside Secure Folder or a Work Profile you may need to start the server from the Main User first.
+
+### SU Bridge on Android 16
+
+Android 16+ restricts writes to `/data/local/tmp` from the ADB shell. Open the **Root Compatibility Hub** and tap **Export** to set a SU Bridge path that works on your device. See [Root Compatibility Hub](Root-Compatibility-Hub).
+
+### Google Wallet and Messages
+
+Google Wallet, Google Messages (RCS) and banking apps refuse to work when they see root traces: leftover `su` files, SU Bridge, Magisk/BusyBox mocking, device spoofing or extended root features. Run the **Wallet & Messages repair** in Service Doctor to pick which to turn off.
+
+### Device hardening and Doze exemption
+
+Exempts Shizuku and terminal clients from Doze, auto-grants `WRITE_SECURE_SETTINGS`, and, while the Watchdog is on, lifts background restrictions back off. Toggle it under **Settings → Device hardening & keepalive**.
