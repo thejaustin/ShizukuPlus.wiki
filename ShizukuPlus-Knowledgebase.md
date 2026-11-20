@@ -307,3 +307,15 @@ Google Wallet, Google Messages (RCS) and banking apps refuse to work when they s
 ### Device hardening and Doze exemption
 
 Exempts Shizuku and terminal clients from Doze, auto-grants `WRITE_SECURE_SETTINGS`, and, while the Watchdog is on, lifts background restrictions back off. Toggle it under **Settings → Device hardening & keepalive**.
+
+### ADB pairing accessibility service
+
+Shizuku+ can use an accessibility service to fill in the pairing code and tap through Wireless debugging's pairing screens for you. If it isn't enabled, pairing still works, but you type the code yourself. Turn it on from Service Doctor's **Fix**, or in system Accessibility settings. Auto-healing it is off by default and is a Service Doctor setting.
+
+### Root access
+
+This row only matters if you use a root launch. Shizuku+ in ADB mode works without root, so "Not rooted" is fine. If your phone is rooted and Shizuku+ says it isn't granted, grant it in your root manager. The **SU Bridge** that lets root-only apps run without root is a separate feature: see [Root Compatibility Hub](Root-Compatibility-Hub).
+
+### The server is stopped
+
+Shizuku+'s server isn't running. Start it from Home, or turn on **Start on Boot** and the **Watchdog** so it comes back by itself. If it keeps stopping on its own, see [Shizuku keeps stopping randomly](#shizuku-keeps-stopping-randomly).
