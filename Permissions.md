@@ -14,6 +14,9 @@ Powers the persistent "Shizuku+ is running" status notification, Watchdog crash 
 ### Nearby Wi-Fi Devices (`NEARBY_WIFI_DEVICES`)
 Required by Android for the mDNS scan that discovers the Wireless Debugging port automatically, so you don't have to manually type an IP/port. Declared `neverForLocation` — Shizuku+ never reads your physical location through this permission, only local network service discovery.
 
+### Location for other apps (Plus API)
+Shizuku+ itself doesn't request a location permission. The Plus API does have a `getLastKnownLocation` method for *other apps* you have allowed. It stays off until you turn on **Developer options → Personal data & device control**, and each app also needs that scope.
+
 ### Local Network Protection (`ACCESS_LOCAL_NETWORK`, `USE_LOOPBACK_INTERFACE`)
 Android 16+ gates all loopback (`127.0.0.1`) traffic and local mDNS discovery behind these. Without them, wireless-debugging discovery and the ADB pairing/connect handshake can't reach the device at all — this isn't optional plumbing on newer Android, the connection simply doesn't work without it.
 
